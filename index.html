@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grockbot UI — Hermes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff;
+    --surface: #f8f9fa;
+    --border: #e1e4e8;
+    --text: #1a1a1a;
+    --text-muted: #656d76;
+    --accent: #0066ff;
+    --accent-hover: #0052cc;
+    --success: #28a745;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --agent-bg: #ffffff;
+    --agent-active: #e7f3ff;
+    --agent-hover: #f1f3f5;
+    --shadow: 0 1px 3px rgba(0,0,0,0.12);
+  }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); }
+  #app { display: flex; height: 100vh; overflow: hidden; }
+  /* Top bar */
+  .topbar { height: 56px; background: var(--bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 100; flex-shrink: 0; }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 32px; height: 32px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 16px; }
+  .app-title { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .btn-icon { width: 36px; height: 36px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text); font-size: 16px; transition: background 0.15s; }
+  .btn-icon:hover { background: #e9ecef; }
+  .btn-primary { padding: 8px 16px; background: var(--accent); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; transition: background 0.15s; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  /* Sidebar */
+  .sidebar { width: 260px; background: var(--bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 50; flex-shrink: 0; }
+  .sidebar-header { padding: 16px; border-bottom: 1px solid var(--border); }
+  .sidebar-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 12px; }
+  .agent-list { flex: 1; overflow-y: auto; padding: 8px 0; }
+  .agent-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; cursor: pointer; border-radius: 0 8px 8px 0; margin: 2px 8px; transition: background 0.15s; position: relative; }
+  .agent-item:hover { background: var(--agent-hover); }
+  .agent-item.active { background: var(--agent-active); border-right: 3px solid var(--accent); margin-right: 4px; }
+  .agent-item .avatar { width: 34px; height: 34px; border-radius: 8px; background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-weight: 700; font-size: 14px; flex-shrink: 0; }
+  .agent-item .info { flex: 1; min-width: 0; }
+  .agent-item .name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agent-item .label { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .agent-item .status { width: 8px; height: 8px; border-radius: 50%; background: var(--success); position: absolute; right: 6px; top: 10px; box-shadow: 0 0 0 2px var(--bg); }
+  .agent-item .status.offline { background: var(--text-muted); }
+  .divider { height: 1px; background: var(--border); margin: 8px 0; }
+  .routines-section { padding: 12px 16px; }
+  .routine-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--surface); border-radius: 8px; margin-bottom: 6px; cursor: pointer; font-size: 13px; }
+  .routine-item .icon { width: 28px; height: 28px; border-radius: 6px; background: var(--bg); display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 14px; flex-shrink: 0; }
+  .routine-item .text { flex: 1; }
+  .routine-item .time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  /* Main area */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg); overflow: hidden; }
+  .header-bar { height: 56px; background: var(--bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 100; flex-shrink: 0; }
+  .agent-header { display: flex; align-items: center; gap: 12px; }
+  .agent-avatar-large { width: 40px; height: 40px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-weight: 700; font-size: 16px; flex-shrink: 0; }
+  .agent-meta .agent-name { font-size: 18px; font-weight: 700; }
+  .agent-meta .agent-role { font-size: 13px; color: var(--text-muted); }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .chat-area { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .message { max-width: 70%; display: flex; flex-direction: column; }
+  .message.outgoing { align-self: flex-end; align-items: flex-end; }
+  .message.incoming { align-self: flex-start; align-items: flex-start; }
+  .message-bubble { padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+  .message.incoming .message-bubble { background: var(--surface); color: var(--text); border-bottom-left-radius: 4px; }
+  .message.outgoing .message-bubble { background: var(--accent); color: white; border-bottom-right-radius: 4px; }
+  .message-time { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-align: center; }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+  /* Input area */
+  .input-area { height: 100px; background: var(--bg); border-top: 1px solid var(--border); padding: 16px 20px; display: flex; align-items: flex-end; gap: 10px; flex-shrink: 0; }
+  .input-wrapper { flex: 1; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); display: flex; align-items: center; overflow: hidden; }
+  .input-wrapper:focus-within { border-color: var(--accent); }
+  textarea#message-input { flex: 1; border: none; background: transparent; resize: none; font-size: 14px; color: var(--text); padding: 12px 16px; outline: none; font-family: inherit; }
+  .send-btn { width: 40px; height: 40px; border: none; background: var(--accent); color: white; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: background 0.15s; }
+  .send-btn:hover { background: var(--accent-hover); }
+  .send-btn:disabled { background: var(--text-muted); cursor: not-allowed; }
+  /* Mobile */
+  @media (max-width: 768px) {
+    .sidebar { position: absolute; z-index: 200; transform: translateX(-100%); transition: transform 0.25s; }
+    .sidebar.open { transform: translateX(0); }
+    .main { width: 100%; }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 150; }
+    .overlay.active { display: block; }
+    .menu-btn { display: block; }
+  }
+  @media (min-width: 769px) {
+    .menu-btn { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo">G</div>
+      <div class="app-title">Grockbot UI — Hermes</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-icon" title="Notifications">🔔</button>
+      <button class="btn-icon" title="Settings">⚙️</button>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">Agents</div>
+    </div>
+    <div class="agent-list" id="agent-list">
+      <!-- Agents injected by JS -->
+    </div>
+    <div class="divider"></div>
+    <div class="routines-section">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:8px;">Routines</div>
+      <div id="routines-list">
+        <!-- Routines injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="header-bar">
+      <div class="agent-header">
+        <div class="agent-avatar-large" id="active-avatar">?</div>
+        <div class="agent-meta">
+          <div class="agent-name" id="active-name">Select an agent</div>
+          <div class="agent-role" id="active-role">No agent selected</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" title="New task">+</button>
+        <button class="btn-primary" style="padding:6px 12px;font-size:13px;">Delegate</button>
+      </div>
+    </div>
+    <div class="chat-area" id="chat-area">
+      <div class="empty-state">
+        <div class="icon">💬</div>
+        <div>Select an agent to start</div>
+        <div style="font-size:13px;margin-top:4px;">Chief of staff delegates to specialists</div>
+      </div>
+    </div>
+    <div class="input-area">
+      <button class="menu-btn" id="menu-btn">☰</button>
+      <div class="input-wrapper">
+        <textarea id="message-input" rows="1" placeholder="Message your agent…"></textarea>
+      </div>
+      <button class="send-btn" id="send-btn" title="Send">→</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const agents = [
+  { id: 'chief', name: 'Chief', label: 'Chief of Staff', avatar: 'C', role: 'Delegates work, synthesizes, briefs Alan', status: 'online' },
+  { id: 'content', name: 'Becky', label: 'Content Researcher', avatar: 'B', role: 'Researches topics, gathers sources, summarizes', status: 'online' },
+  { id: 'lead', name: 'Dan', label: 'Lead Researcher', avatar: 'D', role: 'Finds prospects, qualifies leads', status: 'online' },
+  { id: 'finance', name: 'Chandler', label: 'Finance Assistant', avatar: 'F', role: 'Tracks costs, budgets, subscription spend', status: 'online' },
+  { id: 'ops', name: 'Klouse', label: 'Operations', avatar: 'K', role: 'Cross-agent coordination, routines, handoffs', status: 'online' }
+];
+
+const routines = [
+  { name: 'Morning briefing', time: '08:00', desc: 'Chief of staff compiles overnight agent output' },
+  { name: 'Work log archive', time: 'Sunday 21:00', desc: 'Archive completed tasks, clean main log' },
+  { name: 'Finance review', time: 'Daily 18:00', desc: 'Check subscription spend, flag anomalies' }
+];
+
+const agentList = document.getElementById('agent-list');
+const routinesList = document.getElementById('routines-list');
+const activeAvatar = document.getElementById('active-avatar');
+const activeName = document.getElementById('active-name');
+const activeRole = document.getElementById('active-role');
+const chatArea = document.getElementById('chat-area');
+const messageInput = document.getElementById('message-input');
+const sendBtn = document.getElementById('send-btn');
+const menuBtn = document.getElementById('menu-btn');
+
+let activeAgent = null;
+
+function renderAgents() {
+  agentList.innerHTML = '';
+  agents.forEach(agent => {
+    const el = document.createElement('div');
+    el.className = `agent-item${activeAgent === agent.id ? ' active' : ''}`;
+    el.innerHTML = `
+      <div class="avatar">${agent.avatar}</div>
+      <div class="info">
+        <div class="name">${agent.name}</div>
+        <div class="label">${agent.label}</div>
+      </div>
+      <div class="status ${agent.status}"></div>
+    `;
+    el.onclick = () => selectAgent(agent);
+    agentList.appendChild(el);
+  });
+}
+
+function renderRoutines() {
+  routinesList.innerHTML = '';
+  routines.forEach(r => {
+    const el = document.createElement('div');
+    el.className = 'routine-item';
+    el.innerHTML = `
+      <div class="icon">⏰</div>
+      <div class="text">
+        <div>${r.name}</div>
+        <div class="time">${r.time}</div>
+      </div>
+    `;
+    routinesList.appendChild(el);
+  });
+}
+
+function selectAgent(agent) {
+  activeAgent = agent;
+  renderAgents();
+  activeAvatar.textContent = agent.avatar;
+  activeName.textContent = agent.name;
+  activeRole.textContent = agent.role;
+  chatArea.innerHTML = `
+    <div class="empty-state">
+      <div class="icon">💬</div>
+      <div>Conversation with ${agent.name}</div>
+      <div style="font-size:13px;margin-top:4px;">${agent.role}</div>
+    </div>
+  `;
+}
+
+function addMessage(text, outgoing) {
+  const msg = document.createElement('div');
+  msg.className = `message ${outgoing ? 'outgoing' : 'incoming'}`;
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  msg.innerHTML = `
+    <div class="message-bubble">${escapeHtml(text)}</div>
+    <div class="message-time">${time}</div>
+  `;
+  chatArea.appendChild(msg);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function autoResize() {
+  messageInput.style.height = 'auto';
+  messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + 'px';
+}
+
+renderAgents();
+renderRoutines();
+
+// Select chief by default
+selectAgent(agents[0]);
+
+messageInput.addEventListener('input', autoResize);
+messageInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+sendBtn.addEventListener('click', sendMessage);
+
+function sendMessage() {
+  const text = messageInput.value.trim();
+  if (!text || !activeAgent) return;
+  addMessage(text, true);
+  messageInput.value = '';
+  autoResize();
+  sendBtn.disabled = true;
+  // Simulate agent response
+  setTimeout(() => {
+    addMessage(`Received: "${text}". ${activeAgent.name} is processing via Hermes skills + kanban.`, false);
+  }, 800);
+}
+
+menuBtn.addEventListener('click', () => {
+  document.body.classList.toggle('sidebar-open');
+});
+</script>
+</body>
+</html>
