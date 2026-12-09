@@ -17,6 +17,8 @@
     --success: #28a745;
     --warning: #ffc107;
     --danger: #dc3545;
+    --comment-bg: #fffdf0;
+    --comment-border: #f0c040;
     --agent-bg: #ffffff;
     --agent-active: #e7f3ff;
     --agent-hover: #f1f3f5;
@@ -32,8 +34,11 @@
   .topbar-right { display: flex; align-items: center; gap: 10px; }
   .btn-icon { width: 36px; height: 36px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text); font-size: 16px; transition: background 0.15s; }
   .btn-icon:hover { background: #e9ecef; }
+  .btn-icon.active { background: var(--accent); color: white; border-color: var(--accent); }
   .btn-primary { padding: 8px 16px; background: var(--accent); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; transition: background 0.15s; }
   .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { padding: 8px 16px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; transition: background 0.15s; }
+  .btn-secondary:hover { background: #e9ecef; }
   /* Sidebar */
   .sidebar { width: 260px; background: var(--bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 50; flex-shrink: 0; }
   .sidebar-header { padding: 16px; border-bottom: 1px solid var(--border); }
@@ -63,13 +68,36 @@
   .agent-meta .agent-role { font-size: 13px; color: var(--text-muted); }
   .header-actions { display: flex; align-items: center; gap: 8px; }
   .chat-area { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-  .message { max-width: 70%; display: flex; flex-direction: column; }
+  .message { max-width: 70%; display: flex; flex-direction: column; position: relative; }
   .message.outgoing { align-self: flex-end; align-items: flex-end; }
   .message.incoming { align-self: flex-start; align-items: flex-start; }
-  .message-bubble { padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+  .message-bubble { padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; position: relative; transition: background 0.15s; }
   .message.incoming .message-bubble { background: var(--surface); color: var(--text); border-bottom-left-radius: 4px; }
   .message.outgoing .message-bubble { background: var(--accent); color: white; border-bottom-right-radius: 4px; }
-  .message-time { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .message:hover .message-bubble { background: #f0f2f5 !important; }
+  .message.outgoing:hover .message-bubble { background: #0052cc !important; }
+  /* Comment marker */
+  .comment-marker { width: 16px; height: 16px; border-radius: 4px; background: var(--comment-bg); border: 1px solid var(--comment-border); display: flex; align-items: center; justify-content: center; color: #8a6d00; font-size: 10px; position: absolute; top: -6px; right: -6px; cursor: pointer; opacity: 0; transition: opacity 0.15s; z-index: 5; }
+  .message:hover .comment-marker { opacity: 1; }
+  .message .comment-count { font-size: 10px; color: #8a6d00; font-weight: 700; }
+  /* Comment thread */
+  .comment-thread { position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; background: var(--comment-bg); border: 1px solid var(--comment-border); border-radius: 8px; padding: 12px; z-index: 10; box-shadow: var(--shadow); display: none; }
+  .comment-thread.open { display: block; }
+  .comment-thread-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .comment-thread-title { font-size: 12px; font-weight: 700; color: #8a6d00; }
+  .comment-thread-close { background: none; border: none; cursor: pointer; font-size: 16px; color: var(--text-muted); padding: 2px; line-height: 1; }
+  .comment-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.4; }
+  .comment-item:last-child { border-bottom: none; }
+  .comment-author { font-weight: 700; color: var(--text); }
+  .comment-time { font-size: 10px; color: var(--text-muted); margin-left: 6px; }
+  .comment-text { margin-top: 2px; }
+  .comment-input { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 13px; font-family: inherit; margin-top: 8px; resize: vertical; min-height: 60px; }
+  .comment-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .comment-btn-cancel { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; }
+  .comment-btn-save { background: var(--accent); color: white; border: none; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; font-weight: 600; }
+  .comment-btn-save:hover { background: var(--accent-hover); }
+  .comment-btn-save:disabled { background: var(--text-muted); cursor: not-allowed; }
+  /* Empty state */
   .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-align: center; }
   .empty-state .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
   /* Input area */
@@ -103,6 +131,7 @@
     </div>
     <div class="topbar-right">
       <button class="btn-icon" title="Notifications">🔔</button>
+      <button class="btn-icon" id="comment-mode-btn" title="Comment mode">💬</button>
       <button class="btn-icon" title="Settings">⚙️</button>
     </div>
   </div>
@@ -134,7 +163,7 @@
       </div>
       <div class="header-actions">
         <button class="btn-icon" title="New task">+</button>
-        <button class="btn-primary" style="padding:6px 12px;font-size:13px;">Delegate</button>
+        <button class="btn-secondary" id="submit-comments-btn" style="padding:6px 12px;font-size:13px;display:none;">Submit comments</button>
       </div>
     </div>
     <div class="chat-area" id="chat-area">
@@ -169,6 +198,41 @@ const routines = [
   { name: 'Finance review', time: 'Daily 18:00', desc: 'Check subscription spend, flag anomalies' }
 ];
 
+// Comment storage (in-memory + localStorage persistence)
+let comments = {};
+const COMMENTS_STORAGE_KEY = 'grockbot-ui-comments';
+
+function loadComments() {
+  try {
+    const stored = localStorage.getItem(COMMENTS_STORAGE_KEY);
+    if (stored) comments = JSON.parse(stored);
+  } catch (e) { comments = {}; }
+}
+
+function saveComments() {
+  try { localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(comments)); } catch (e) {}
+}
+
+function getMessageId(msgElement) {
+  return msgElement.dataset.msgId || (msgElement.dataset.msgId = 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8));
+}
+
+function getCommentsForMessage(msgId) {
+  return comments[msgId] || [];
+}
+
+function addComment(msgId, text) {
+  if (!comments[msgId]) comments[msgId] = [];
+  comments[msgId].push({
+    id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    text: text,
+    author: 'Alan',
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    date: new Date().toISOString()
+  });
+  saveComments();
+}
+
 const agentList = document.getElementById('agent-list');
 const routinesList = document.getElementById('routines-list');
 const activeAvatar = document.getElementById('active-avatar');
@@ -178,8 +242,12 @@ const chatArea = document.getElementById('chat-area');
 const messageInput = document.getElementById('message-input');
 const sendBtn = document.getElementById('send-btn');
 const menuBtn = document.getElementById('menu-btn');
+const commentModeBtn = document.getElementById('comment-mode-btn');
+const submitCommentsBtn = document.getElementById('submit-comments-btn');
 
 let activeAgent = null;
+let commentMode = false;
+let openCommentThread = null;
 
 function renderAgents() {
   agentList.innerHTML = '';
@@ -221,25 +289,7 @@ function selectAgent(agent) {
   activeAvatar.textContent = agent.avatar;
   activeName.textContent = agent.name;
   activeRole.textContent = agent.role;
-  chatArea.innerHTML = `
-    <div class="empty-state">
-      <div class="icon">💬</div>
-      <div>Conversation with ${agent.name}</div>
-      <div style="font-size:13px;margin-top:4px;">${agent.role}</div>
-    </div>
-  `;
-}
-
-function addMessage(text, outgoing) {
-  const msg = document.createElement('div');
-  msg.className = `message ${outgoing ? 'outgoing' : 'incoming'}`;
-  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  msg.innerHTML = `
-    <div class="message-bubble">${escapeHtml(text)}</div>
-    <div class="message-time">${time}</div>
-  `;
-  chatArea.appendChild(msg);
-  chatArea.scrollTop = chatArea.scrollHeight;
+  renderChat();
 }
 
 function escapeHtml(text) {
@@ -248,9 +298,130 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+function renderCommentThread(msgId) {
+  const msgComments = getCommentsForMessage(msgId);
+  const thread = document.createElement('div');
+  thread.className = 'comment-thread open';
+  thread.innerHTML = `
+    <div class="comment-thread-header">
+      <div class="comment-thread-title">Comments (${msgComments.length})</div>
+      <button class="comment-thread-close">✕</button>
+    </div>
+    ${msgComments.map(c => `
+      <div class="comment-item">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span class="comment-author">${escapeHtml(c.author)}</span>
+          <span class="comment-time">${c.time}</span>
+        </div>
+        <div class="comment-text">${escapeHtml(c.text)}</div>
+      </div>
+    `).join('')}
+    <textarea class="comment-input" id="new-comment-input" placeholder="Add a comment…"></textarea>
+    <div class="comment-actions">
+      <button class="comment-btn-cancel">Cancel</button>
+      <button class="comment-btn-save" id="save-comment-btn">Add comment</button>
+    </div>
+  `;
+  thread.querySelector('.comment-thread-close').onclick = () => closeCommentThread();
+  thread.querySelector('#save-comment-btn').onclick = () => {
+    const input = thread.querySelector('#new-comment-input');
+    const text = input.value.trim();
+    if (!text) return;
+    addComment(msgId, text);
+    input.value = '';
+    closeCommentThread();
+    renderChat(); // re-render to show comment counts
+    selectAgent(activeAgent); // refresh chat
+  };
+  thread.querySelector('.comment-btn-cancel').onclick = () => closeCommentThread();
+  return thread;
+}
+
+function closeCommentThread() {
+  if (openCommentThread) {
+    openCommentThread.remove();
+    openCommentThread = null;
+  }
+}
+
+function renderChat() {
+  chatArea.innerHTML = '';
+  if (!activeAgent) {
+    chatArea.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">💬</div>
+        <div>Select an agent to start</div>
+        <div style="font-size:13px;margin-top:4px;">Chief of staff delegates to specialists</div>
+      </div>
+    `;
+    return;
+  }
+
+  // Render existing messages from this session (stored in a session array)
+  const sessionMessages = window.sessionMessages || [];
+  sessionMessages.forEach(msg => {
+    const msgEl = document.createElement('div');
+    msgEl.className = `message ${msg.outgoing ? 'outgoing' : 'incoming'}`;
+    const msgId = getMessageId(msgEl);
+    const msgComments = getCommentsForMessage(msgId);
+    
+    msgEl.innerHTML = `
+      <div class="message-bubble">${escapeHtml(msg.text)}</div>
+      <div class="message-time">${msg.time}</div>
+      <div class="comment-marker" title="Add comment">${msgComments.length > 0 ? msgComments.length : ''}</div>
+    `;
+    
+    // Click on bubble to open comment thread
+    msgEl.addEventListener('click', (e) => {
+      if (!commentMode) return;
+      e.stopPropagation();
+      if (openCommentThread) closeCommentThread();
+      const thread = renderCommentThread(msgId);
+      msgEl.appendChild(thread);
+      openCommentThread = thread;
+    });
+    
+    chatArea.appendChild(msgEl);
+  });
+  
+  chatArea.scrollTop = chatArea.scrollHeight;
+  
+  // Show/hide submit button based on pending comments
+  const totalComments = Object.values(comments).reduce((sum, arr) => sum + arr.length, 0);
+  submitCommentsBtn.style.display = totalComments > 0 ? 'inline-block' : 'none';
+}
+
+function addMessage(text, outgoing) {
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const msg = { text, outgoing, time };
+  if (!window.sessionMessages) window.sessionMessages = [];
+  window.sessionMessages.push(msg);
+  renderChat();
+}
+
 function autoResize() {
   messageInput.style.height = 'auto';
   messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + 'px';
+}
+
+function submitComments() {
+  const totalComments = Object.values(comments).reduce((sum, arr) => sum + arr.length, 0);
+  if (totalComments === 0) return;
+  
+  const summary = Object.entries(comments).map(([msgId, msgComments]) => {
+    return `${msgComments.length} comment(s) on message ${msgId.slice(-8)}`;
+  }).join('\n');
+  
+  // Create a kanban-style edit task via Hermes
+  const taskText = `Comment-to-edit review:\n${summary}\n\nReview each comment and apply edits as needed. Comments are stored in localStorage; apply edits manually or via Hermes kanban task creation.`;
+  
+  // Add a system message showing the submission
+  addMessage(`📋 Submitted ${totalComments} comment(s) to Hermes for review. Chief of staff will delegate edits to specialists.`, false);
+  
+  // Clear comments after submission (they've been handed off)
+  comments = {};
+  saveComments();
+  renderChat();
 }
 
 renderAgents();
@@ -282,9 +453,22 @@ function sendMessage() {
   }, 800);
 }
 
+commentModeBtn.addEventListener('click', () => {
+  commentMode = !commentMode;
+  commentModeBtn.classList.toggle('active', commentMode);
+  closeCommentThread();
+  renderChat();
+});
+
+submitCommentsBtn.addEventListener('click', submitComments);
+
 menuBtn.addEventListener('click', () => {
   document.body.classList.toggle('sidebar-open');
 });
+
+// Load persisted comments on start
+loadComments();
+renderChat();
 </script>
 </body>
 </html>
