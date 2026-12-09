@@ -39,6 +39,12 @@
   .btn-primary:hover { background: var(--accent-hover); }
   .btn-secondary { padding: 8px 16px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; transition: background 0.15s; }
   .btn-secondary:hover { background: #e9ecef; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-outline:hover { background: #f1f3f5; }
+  .btn-success { background: var(--success); color: white; border: none; border-radius: 8px; padding: 6px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-success:hover { background: #218838; }
+  .btn-danger { background: var(--danger); color: white; border: none; border-radius: 8px; padding: 6px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-danger:hover { background: #c82333; }
   /* Sidebar */
   .sidebar { width: 260px; background: var(--bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 50; flex-shrink: 0; }
   .sidebar-header { padding: 16px; border-bottom: 1px solid var(--border); }
@@ -59,6 +65,9 @@
   .routine-item .icon { width: 28px; height: 28px; border-radius: 6px; background: var(--bg); display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 14px; flex-shrink: 0; }
   .routine-item .text { flex: 1; }
   .routine-item .time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  /* User switcher */
+  .user-switcher { padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .user-switcher select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: var(--bg); cursor: pointer; font-family: inherit; }
   /* Main area */
   .main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg); overflow: hidden; }
   .header-bar { height: 56px; background: var(--bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 100; flex-shrink: 0; }
@@ -80,6 +89,10 @@
   .comment-marker { width: 16px; height: 16px; border-radius: 4px; background: var(--comment-bg); border: 1px solid var(--comment-border); display: flex; align-items: center; justify-content: center; color: #8a6d00; font-size: 10px; position: absolute; top: -6px; right: -6px; cursor: pointer; opacity: 0; transition: opacity 0.15s; z-index: 5; }
   .message:hover .comment-marker { opacity: 1; }
   .message .comment-count { font-size: 10px; color: #8a6d00; font-weight: 700; }
+  /* Action buttons on messages */
+  .action-bar { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .action-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: 600; color: var(--text); cursor: pointer; white-space: nowrap; }
+  .action-btn:hover { background: #e9ecef; border-color: var(--accent); color: var(--accent); }
   /* Comment thread */
   .comment-thread { position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; background: var(--comment-bg); border: 1px solid var(--comment-border); border-radius: 8px; padding: 12px; z-index: 10; box-shadow: var(--shadow); display: none; }
   .comment-thread.open { display: block; }
@@ -97,6 +110,18 @@
   .comment-btn-save { background: var(--accent); color: white; border: none; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; font-weight: 600; }
   .comment-btn-save:hover { background: var(--accent-hover); }
   .comment-btn-save:disabled { background: var(--text-muted); cursor: not-allowed; }
+  /* Safety confirmation dialog */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 300; display: none; backdrop-filter: blur(2px); }
+  .modal-overlay.open { display: block; }
+  .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 24px; width: 90%; max-width: 420px; z-index: 310; box-shadow: 0 8px 24px rgba(0,0,0,0.15); display: none; }
+  .modal.open { display: block; }
+  .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+  .modal-body { font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  /* Visualization */
+  .viz-container { width: 100%; height: 200px; margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); display: none; }
+  .viz-container.open { display: block; }
+  .viz-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-size: 12px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border); }
   /* Empty state */
   .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-align: center; }
   .empty-state .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
@@ -144,6 +169,14 @@
       <!-- Agents injected by JS -->
     </div>
     <div class="divider"></div>
+    <div class="user-switcher">
+      <select id="user-select">
+        <option value="alan">Alan (principal)</option>
+        <option value="becky">Becky (Content Researcher)</option>
+        <option value="dan">Dan (Lead Researcher)</option>
+        <option value="chandler">Chandler (Finance)</option>
+      </select>
+    </div>
     <div class="routines-section">
       <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:8px;">Routines</div>
       <div id="routines-list">
@@ -181,6 +214,19 @@
       <button class="send-btn" id="send-btn" title="Send">→</button>
     </div>
   </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Safety confirmation modal -->
+  <div class="modal-overlay" id="safety-overlay"></div>
+  <div class="modal" id="safety-modal">
+    <div class="modal-title" id="safety-title">Confirm action</div>
+    <div class="modal-body" id="safety-body">This will run a Hermes task. Confirm before proceeding.</div>
+    <div class="modal-actions">
+      <button class="btn-outline" id="safety-cancel">Cancel</button>
+      <button class="btn-success" id="safety-confirm">Run</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -197,6 +243,15 @@ const routines = [
   { name: 'Work log archive', time: 'Sunday 21:00', desc: 'Archive completed tasks, clean main log' },
   { name: 'Finance review', time: 'Daily 18:00', desc: 'Check subscription spend, flag anomalies' }
 ];
+
+// Per-person views
+const users = {
+  alan: { name: 'Alan (principal)', color: '#0066ff' },
+  becky: { name: 'Becky (Content Researcher)', color: '#28a745' },
+  dan: { name: 'Dan (Lead Researcher)', color: '#ffc107' },
+  chandler: { name: 'Chandler (Finance)', color: '#dc3545' }
+};
+let currentUser = 'alan';
 
 // Comment storage (in-memory + localStorage persistence)
 let comments = {};
@@ -226,114 +281,131 @@ function addComment(msgId, text) {
   comments[msgId].push({
     id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
     text: text,
-    author: 'Alan',
+    author: currentUser,
     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     date: new Date().toISOString()
   });
   saveComments();
 }
 
-const agentList = document.getElementById('agent-list');
-const routinesList = document.getElementById('routines-list');
-const activeAvatar = document.getElementById('active-avatar');
-const activeName = document.getElementById('active-name');
-const activeRole = document.getElementById('active-role');
-const chatArea = document.getElementById('chat-area');
-const messageInput = document.getElementById('message-input');
-const sendBtn = document.getElementById('send-btn');
-const menuBtn = document.getElementById('menu-btn');
-const commentModeBtn = document.getElementById('comment-mode-btn');
-const submitCommentsBtn = document.getElementById('submit-comments-btn');
+const agentListEl = document.getElementById('agent-list');
+const routinesListEl = document.getElementById('routines-list');
+const activeAvatarEl = document.getElementById('active-avatar');
+const activeNameEl = document.getElementById('active-name');
+const activeRoleEl = document.getElementById('active-role');
+const chatAreaEl = document.getElementById('chat-area');
+const messageInputEl = document.getElementById('message-input');
+const sendBtnEl = document.getElementById('send-btn');
+const menuBtnEl = document.getElementById('menu-btn');
+const commentModeBtnEl = document.getElementById('comment-mode-btn');
+const submitCommentsBtnEl = document.getElementById('submit-comments-btn');
+const userSelectEl = document.getElementById('user-select');
 
 let activeAgent = null;
 let commentMode = false;
 let openCommentThread = null;
+let pendingAction = null;
 
-function renderAgents() {
-  agentList.innerHTML = '';
-  agents.forEach(agent => {
-    const el = document.createElement('div');
-    el.className = `agent-item${activeAgent === agent.id ? ' active' : ''}`;
-    el.innerHTML = `
-      <div class="avatar">${agent.avatar}</div>
-      <div class="info">
-        <div class="name">${agent.name}</div>
-        <div class="label">${agent.label}</div>
-      </div>
-      <div class="status ${agent.status}"></div>
-    `;
-    el.onclick = () => selectAgent(agent);
-    agentList.appendChild(el);
-  });
+// --- User context / per-person views ---
+function renderUserSwitcher() {
+  userSelectEl.value = currentUser;
+  const u = users[currentUser];
+  document.documentElement.style.setProperty('--user-color', u.color);
 }
-
-function renderRoutines() {
-  routinesList.innerHTML = '';
-  routines.forEach(r => {
-    const el = document.createElement('div');
-    el.className = 'routine-item';
-    el.innerHTML = `
-      <div class="icon">⏰</div>
-      <div class="text">
-        <div>${r.name}</div>
-        <div class="time">${r.time}</div>
-      </div>
-    `;
-    routinesList.appendChild(el);
-  });
-}
-
-function selectAgent(agent) {
-  activeAgent = agent;
-  renderAgents();
-  activeAvatar.textContent = agent.avatar;
-  activeName.textContent = agent.name;
-  activeRole.textContent = agent.role;
+userSelectEl.addEventListener('change', (e) => {
+  currentUser = e.target.value;
+  renderUserSwitcher();
   renderChat();
+});
+
+// --- Action buttons ---
+function runActionButton(actionName, msgId) {
+  pendingAction = { name: actionName, msgId };
+  const overlay = document.getElementById('safety-overlay');
+  const modal = document.getElementById('safety-modal');
+  const title = document.getElementById('safety-title');
+  const body = document.getElementById('safety-body');
+  title.textContent = 'Confirm action';
+  body.textContent = 'Run "' + escapeHtml(actionName) + '" on this message? This will create a Hermes task via kanban.';
+  overlay.classList.add('open');
+  modal.classList.add('open');
 }
 
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
+document.getElementById('safety-cancel').onclick = () => {
+  document.getElementById('safety-overlay').classList.remove('open');
+  document.getElementById('safety-modal').classList.remove('open');
+  pendingAction = null;
+};
+document.getElementById('safety-confirm').onclick = () => {
+  const { name, msgId } = pendingAction;
+  const msg = document.querySelector('[data-msgid="' + msgId + '"]');
+  const text = msg ? msg.querySelector('.message-bubble').textContent : '';
+  addSystemMessage('\u26a1 Action "' + escapeHtml(name) + '" confirmed for message ' + msgId.slice(-8) + '. Delegated to chief of staff via Hermes kanban.');
+  document.getElementById('safety-overlay').classList.remove('open');
+  document.getElementById('safety-modal').classList.remove('open');
+  pendingAction = null;
+};
+
+function addSystemMessage(text) {
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const el = document.createElement('div');
+  el.className = 'message incoming';
+  el.innerHTML = '<div class="message-bubble">' + escapeHtml(text) + '</div><div class="message-time">' + time + '</div>';
+  chatAreaEl.appendChild(el);
+  chatAreaEl.scrollTop = chatAreaEl.scrollHeight;
+}
+
+// --- Comment functions ---
+function addComment(msgId, text) {
+  if (!comments[msgId]) comments[msgId] = [];
+  comments[msgId].push({
+    id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    text: text,
+    author: currentUser,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    date: new Date().toISOString()
+  });
+  saveComments();
 }
 
 function renderCommentThread(msgId) {
   const msgComments = getCommentsForMessage(msgId);
   const thread = document.createElement('div');
   thread.className = 'comment-thread open';
-  thread.innerHTML = `
-    <div class="comment-thread-header">
-      <div class="comment-thread-title">Comments (${msgComments.length})</div>
-      <button class="comment-thread-close">✕</button>
-    </div>
-    ${msgComments.map(c => `
-      <div class="comment-item">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <span class="comment-author">${escapeHtml(c.author)}</span>
-          <span class="comment-time">${c.time}</span>
-        </div>
-        <div class="comment-text">${escapeHtml(c.text)}</div>
-      </div>
-    `).join('')}
-    <textarea class="comment-input" id="new-comment-input" placeholder="Add a comment…"></textarea>
-    <div class="comment-actions">
-      <button class="comment-btn-cancel">Cancel</button>
-      <button class="comment-btn-save" id="save-comment-btn">Add comment</button>
-    </div>
-  `;
-  thread.querySelector('.comment-thread-close').onclick = () => closeCommentThread();
-  thread.querySelector('#save-comment-btn').onclick = () => {
+  thread.innerHTML = '\
+    <div class="comment-thread-header">\
+      <div class="comment-thread-title">Comments (' + msgComments.length + ')</div>\
+      <button class="comment-thread-close">\u00d7</button>\
+    </div>\
+    ' + msgComments.map(function(c) {\
+      return '\
+      <div class="comment-item">\
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">\
+          <span class="comment-author">' + escapeHtml(c.author) + '</span>\
+          <span class="comment-time">' + c.time + '</span>\
+        </div>\
+        <div class="comment-text">' + escapeHtml(c.text) + '</div>\
+      </div>\
+    ';\
+    }).join('') + '\
+    <textarea class="comment-input" id="new-comment-input" placeholder="Add a comment\ufffd"></textarea>\
+    <div class="comment-actions">\
+      <button class="comment-btn-cancel">Cancel</button>\
+      <button class="comment-btn-save" id="save-comment-btn">Add comment</button>\
+    </div>\
+  ';
+  thread.querySelector('.comment-thread-close').onclick = closeCommentThread;
+  thread.querySelector('#save-comment-btn').onclick = function() {
     const input = thread.querySelector('#new-comment-input');
     const text = input.value.trim();
     if (!text) return;
     addComment(msgId, text);
     input.value = '';
     closeCommentThread();
-    renderChat(); // re-render to show comment counts
-    selectAgent(activeAgent); // refresh chat
+    renderChat();
+    selectAgent(activeAgent);
   };
-  thread.querySelector('.comment-btn-cancel').onclick = () => closeCommentThread();
+  thread.querySelector('.comment-btn-cancel').onclick = closeCommentThread;
   return thread;
 }
 
@@ -344,81 +416,175 @@ function closeCommentThread() {
   }
 }
 
+// --- Visualization (D3-style bar chart) ---
+function renderViz(msgId, msgText) {
+  var existing = document.querySelector('.viz-container.open');
+  if (existing) {
+    existing.classList.remove('open');
+    setTimeout(function() { existing.remove(); }, 200);
+  }
+  var container = document.createElement('div');
+  container.className = 'viz-container open';
+  var words = msgText.split(/\s+/).filter(function(w) { return w.length > 3; });
+  var counts = {};
+  words.forEach(function(w) { counts[w] = (counts[w] || 0) + 1; });
+  var sorted = Object.entries(counts).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 6);
+  var max = sorted.length ? sorted[0][1] : 1;
+  var barsHtml = sorted.map(function(pair) {
+    var word = pair[0], count = pair[1];
+    var h = Math.round((count / max) * 100);
+    return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;">\
+      <div style="width:100%;height:' + h + '%;background:var(--accent);border-radius:4px 4px 0 0;"></div>\
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;max-width:60px;">' + escapeHtml(word) + '</div>\
+      <div style="font-size:10px;font-weight:700;color:var(--text);">' + count + '</div>\
+    </div>';
+  }).join('');
+  container.innerHTML = '\
+    <div class="viz-header">\
+      <span>Word frequency</span>\
+      <button class="comment-btn-cancel" style="padding:2px 8px;font-size:11px;">Close</button>\
+    </div>\
+    <div style="display:flex;align-items:flex-end;height:140px;padding:8px;gap:6px;">\
+      ' + barsHtml + '\
+    </div>\
+  ';
+  container.querySelector('.comment-btn-cancel').onclick = function() {
+    container.classList.remove('open');
+    setTimeout(function() { container.remove(); }, 200);
+  };
+  return container;
+}
+
+function renderAgents() {
+  agentListEl.innerHTML = '';
+  agents.forEach(function(agent) {
+    var el = document.createElement('div');
+    el.className = 'agent-item' + (activeAgent === agent.id ? ' active' : '');
+    el.innerHTML = '\
+      <div class="avatar">' + agent.avatar + '</div>\
+      <div class="info">\
+        <div class="name">' + agent.name + '</div>\
+        <div class="label">' + agent.label + '</div>\
+      </div>\
+      <div class="status ' + agent.status + '"></div>\
+    ';
+    el.onclick = function() { selectAgent(agent); };
+    agentListEl.appendChild(el);
+  });
+}
+
+function renderRoutines() {
+  routinesListEl.innerHTML = '';
+  routines.forEach(function(r) {
+    var el = document.createElement('div');
+    el.className = 'routine-item';
+    el.innerHTML = '\
+      <div class="icon">\u23f0</div>\
+      <div class="text">\
+        <div>' + r.name + '</div>\
+        <div class="time">' + r.time + '</div>\
+      </div>\
+    ';
+    routinesListEl.appendChild(el);
+  });
+}
+
+function selectAgent(agent) {
+  activeAgent = agent;
+  renderAgents();
+  activeAvatarEl.textContent = agent.avatar;
+  activeNameEl.textContent = agent.name;
+  activeRoleEl.textContent = agent.role;
+  renderChat();
+}
+
+function escapeHtml(text) {
+  var div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
 function renderChat() {
-  chatArea.innerHTML = '';
+  chatAreaEl.innerHTML = '';
   if (!activeAgent) {
-    chatArea.innerHTML = `
-      <div class="empty-state">
-        <div class="icon">💬</div>
-        <div>Select an agent to start</div>
-        <div style="font-size:13px;margin-top:4px;">Chief of staff delegates to specialists</div>
-      </div>
-    `;
+    chatAreaEl.innerHTML = '\
+      <div class="empty-state">\
+        <div class="icon">\u270d</div>\
+        <div>Select an agent to start</div>\
+        <div style="font-size:13px;margin-top:4px;">Chief of staff delegates to specialists</div>\
+      </div>\
+    ';
     return;
   }
 
-  // Render existing messages from this session (stored in a session array)
-  const sessionMessages = window.sessionMessages || [];
-  sessionMessages.forEach(msg => {
-    const msgEl = document.createElement('div');
-    msgEl.className = `message ${msg.outgoing ? 'outgoing' : 'incoming'}`;
-    const msgId = getMessageId(msgEl);
-    const msgComments = getCommentsForMessage(msgId);
-    
-    msgEl.innerHTML = `
-      <div class="message-bubble">${escapeHtml(msg.text)}</div>
-      <div class="message-time">${msg.time}</div>
-      <div class="comment-marker" title="Add comment">${msgComments.length > 0 ? msgComments.length : ''}</div>
-    `;
-    
-    // Click on bubble to open comment thread
-    msgEl.addEventListener('click', (e) => {
+  var sessionMessages = window.sessionMessages || [];
+  sessionMessages.forEach(function(msg) {
+    var msgEl = document.createElement('div');
+    msgEl.className = 'message ' + (msg.outgoing ? 'outgoing' : 'incoming');
+    var msgId = getMessageId(msgEl);
+    var msgComments = getCommentsForMessage(msgId);
+    var u = users[currentUser];
+    var userBorder = currentUser === 'alan' ? '' : 'border-left: 3px solid ' + u.color + ';';
+
+    var actionButtons = '';
+    if (msg.outgoing) {
+      actionButtons = '\
+        <div class="action-bar">\
+          <button class="action-btn" onclick="runActionButton(\'Edit\', \'' + msgId + '\')">Edit</button>\
+          <button class="action-btn" onclick="runActionButton(\'Summarize\', \'' + msgId + '\')">Summarize</button>\
+          <button class="action-btn" onclick="runActionButton(\'Delegate\', \'' + msgId + '\')">Delegate</button>\
+          <button class="action-btn" onclick="var c=renderViz(\'' + msgId + '\', ' + JSON.stringify(msg.text) + '); chatAreaEl.appendChild(c);">Chart</button>\
+        </div>\
+      ';
+    }
+
+    msgEl.innerHTML = '\
+      <div class="message-bubble" style="' + userBorder + '">' + escapeHtml(msg.text) + '</div>\
+      <div class="message-time">' + msg.time + '</div>\
+      <div class="comment-marker" title="Add comment">' + (msgComments.length > 0 ? msgComments.length : '') + '</div>\
+      ' + actionButtons;
+
+    msgEl.addEventListener('click', function(e) {
       if (!commentMode) return;
       e.stopPropagation();
       if (openCommentThread) closeCommentThread();
-      const thread = renderCommentThread(msgId);
+      var thread = renderCommentThread(msgId);
       msgEl.appendChild(thread);
       openCommentThread = thread;
     });
-    
-    chatArea.appendChild(msgEl);
+
+    chatAreaEl.appendChild(msgEl);
   });
-  
-  chatArea.scrollTop = chatArea.scrollHeight;
-  
-  // Show/hide submit button based on pending comments
-  const totalComments = Object.values(comments).reduce((sum, arr) => sum + arr.length, 0);
-  submitCommentsBtn.style.display = totalComments > 0 ? 'inline-block' : 'none';
+
+  chatAreaEl.scrollTop = chatAreaEl.scrollHeight;
+
+  var totalComments = Object.values(comments).reduce(function(sum, arr) { return sum + arr.length; }, 0);
+  submitCommentsBtnEl.style.display = totalComments > 0 ? 'inline-block' : 'none';
 }
 
 function addMessage(text, outgoing) {
-  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const msg = { text, outgoing, time };
+  var time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  var msg = { text: text, outgoing: outgoing, time: time };
   if (!window.sessionMessages) window.sessionMessages = [];
   window.sessionMessages.push(msg);
   renderChat();
 }
 
 function autoResize() {
-  messageInput.style.height = 'auto';
-  messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + 'px';
+  messageInputEl.style.height = 'auto';
+  messageInputEl.style.height = Math.min(messageInputEl.scrollHeight, 120) + 'px';
 }
 
 function submitComments() {
-  const totalComments = Object.values(comments).reduce((sum, arr) => sum + arr.length, 0);
+  var totalComments = Object.values(comments).reduce(function(sum, arr) { return sum + arr.length; }, 0);
   if (totalComments === 0) return;
-  
-  const summary = Object.entries(comments).map(([msgId, msgComments]) => {
-    return `${msgComments.length} comment(s) on message ${msgId.slice(-8)}`;
+
+  var summary = Object.entries(comments).map(function(pair) {
+    return pair[1].length + ' comment(s) on message ' + pair[0].slice(-8);
   }).join('\n');
-  
-  // Create a kanban-style edit task via Hermes
-  const taskText = `Comment-to-edit review:\n${summary}\n\nReview each comment and apply edits as needed. Comments are stored in localStorage; apply edits manually or via Hermes kanban task creation.`;
-  
-  // Add a system message showing the submission
-  addMessage(`📋 Submitted ${totalComments} comment(s) to Hermes for review. Chief of staff will delegate edits to specialists.`, false);
-  
-  // Clear comments after submission (they've been handed off)
+
+  addSystemMessage('\ud83d\udccb Submitted ' + totalComments + ' comment(s) to Hermes for review. Chief of staff will delegate edits to specialists.');
+
   comments = {};
   saveComments();
   renderChat();
@@ -426,47 +592,46 @@ function submitComments() {
 
 renderAgents();
 renderRoutines();
+renderUserSwitcher();
 
 // Select chief by default
 selectAgent(agents[0]);
 
-messageInput.addEventListener('input', autoResize);
-messageInput.addEventListener('keydown', (e) => {
+messageInputEl.addEventListener('input', autoResize);
+messageInputEl.addEventListener('keydown', function(e) {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
     sendMessage();
   }
 });
 
-sendBtn.addEventListener('click', sendMessage);
+sendBtnEl.addEventListener('click', sendMessage);
 
 function sendMessage() {
-  const text = messageInput.value.trim();
+  var text = messageInputEl.value.trim();
   if (!text || !activeAgent) return;
   addMessage(text, true);
-  messageInput.value = '';
+  messageInputEl.value = '';
   autoResize();
-  sendBtn.disabled = true;
-  // Simulate agent response
-  setTimeout(() => {
-    addMessage(`Received: "${text}". ${activeAgent.name} is processing via Hermes skills + kanban.`, false);
+  sendBtnEl.disabled = true;
+  setTimeout(function() {
+    addMessage('Received: "' + text + '". ' + activeAgent.name + ' is processing via Hermes skills + kanban.', false);
   }, 800);
 }
 
-commentModeBtn.addEventListener('click', () => {
+commentModeBtnEl.addEventListener('click', function() {
   commentMode = !commentMode;
-  commentModeBtn.classList.toggle('active', commentMode);
+  commentModeBtnEl.classList.toggle('active', commentMode);
   closeCommentThread();
   renderChat();
 });
 
-submitCommentsBtn.addEventListener('click', submitComments);
+submitCommentsBtnEl.addEventListener('click', submitComments);
 
-menuBtn.addEventListener('click', () => {
+menuBtnEl.addEventListener('click', function() {
   document.body.classList.toggle('sidebar-open');
 });
 
-// Load persisted comments on start
 loadComments();
 renderChat();
 </script>
